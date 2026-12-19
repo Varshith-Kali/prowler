@@ -86,7 +86,7 @@ Before installing the Helm chart, you must create a Kubernetes Secret containing
      NEO4J_AUTH: "neo4j/[prowler-password]"
    ```
 
-   > **Note:** You can use the [example secrets file](./examples/minimal-installation/secrets.yaml) as a template, but **always replace the placeholder values with your own secure keys** before applying.
+   > **Note:** You can use the [example secrets file](./examples/minimal-installation/secrets.yaml) as a template, but **always replace the placeholder values with your own secure keys** before applying. Never reuse secret values from any example or documentation: anyone who can read `DJANGO_TOKEN_SIGNING_KEY` can forge authentication tokens for your installation. If an existing installation was created from an earlier revision of the example without replacing every value, rotate those secrets as described in the [minimal installation example](./examples/minimal-installation/README.md#rotating-secrets-from-an-earlier-example).
 
 3. **Apply the secret to your cluster:**
 

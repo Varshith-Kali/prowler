@@ -42,6 +42,37 @@ jobs:
         with:
           persist-credentials: false
 
+      # The example Secret must only ever contain placeholders. A literal
+      # key or token committed here becomes a publicly known credential
+      # for every installation copied from the example.
+      - name: Reject literal secrets in the example Secret
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          path = pathlib.Path(
+              "contrib/k8s/helm/prowler-app/examples/minimal-installation/secrets.yaml"
+          )
+          failures = []
+          for number, line in enumerate(path.read_text().splitlines(), 1):
+              stripped = line.strip()
+              # PEM bodies and base64 tokens are long unbroken base64 runs.
+              if re.fullmatch(r"[A-Za-z0-9+/]{40,}={0,2}", stripped):
+                  failures.append(f"{path}:{number}: literal base64 secret material")
+              if re.search(r':\s*"?[A-Za-z0-9+/]{40,}={0,2}"?\s*$', line):
+                  failures.append(f"{path}:{number}: literal base64 secret value")
+              if "paste your" not in line and re.search(
+                  r"(PASSWORD|AUTH):\s*\"(?!neo4j/\[)[^\"]+\"", line
+              ):
+                  failures.append(f"{path}:{number}: literal password value")
+          if failures:
+              print("\n".join(failures))
+              sys.exit(1)
+          print("Example Secret contains placeholders only.")
+          PY
+
       - name: Set up Helm
         uses: azure/setup-helm@9bc31f4ebc9c6b171d7bfbaa5d006ae7abdb4310 # v5.0.1
 

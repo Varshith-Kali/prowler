@@ -1,0 +1,1 @@
+Removed literal secret values, including a complete JWT signing keypair, from the Helm minimal-installation example and replaced them with placeholders, with rotation guidance for installations created from earlier revisions
